@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Feliz Primavera</title>
+<style>
+html,body{
+  margin:0;
+  height:100%;
+  font-family:'Segoe UI',sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#fafafa;
+  overflow:hidden;
+}
+
+#intro{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  width:90%;
+  max-width:400px;
+  animation:fadeIn 1s ease forwards;
+}
+#intro h3{
+  font-size:clamp(1.2rem,4vw,1.8rem);
+  margin:0 0 10px 0;
+}
+#intro input{
+  padding:10px 14px;
+  border-radius:8px;
+  border:1px solid #bbb;
+  font-size:clamp(1rem,3vw,1.2rem);
+  width:100%;
+  box-sizing:border-box;
+}
+#intro button{
+  padding:10px 16px;
+  border:none;
+  border-radius:8px;
+  background:#f5c542;
+  cursor:pointer;
+  font-weight:bold;
+  font-size:clamp(1rem,3vw,1.2rem);
+  transition:all .3s;
+  width:100%;
+}
+#intro button:hover{
+  background:#ffd95a;
+  transform:scale(1.05);
+}
+
+#greeting{
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  position:fixed;
+  inset:0;
+  background:linear-gradient(270deg,#0d0d0d,#222,#0d0d0d,#333);
+  background-size:400% 400%;
+  animation:bgShift 12s ease infinite,fadeIn 1.2s ease forwards;
+  color:#fff;
+  padding:20px;
+  overflow:hidden;
+}
+#greeting h1{
+  font-size:clamp(2rem,6vw,3.5rem);
+  margin:0;
+  color:#f5c542;
+  opacity:0;
+  animation:fadeDown 1.5s ease forwards;
+  text-shadow: 0 0 15px rgba(245,197,66,0.8);
+  max-width:90%;
+}
+#girasol{
+  width: clamp(250px,60vw,550px);
+  opacity:0;
+  filter:drop-shadow(0 0 25px rgba(255,215,0,0.6));
+  animation:fadeUp 1.8s ease 0.6s forwards, float 6s ease-in-out infinite, pulse 4s ease-in-out infinite;
+  margin:15px 0;
+}
+#subtitle{
+  font-size:clamp(1.3rem,5vw,2rem);
+  color:#f5c542;
+  font-weight:bold;
+  opacity:0;
+  animation:slideUp 1.5s ease 1.2s forwards;
+}
+#extraMessage{
+  margin-top:10px;
+  font-size:clamp(1rem,4vw,1.3rem);
+  color:#fff;
+  max-width:700px;
+  opacity:0;
+  transform:translateY(20px);
+  animation:fadeSlideIn 2.5s ease 2.5s forwards;
+  line-height:1.6;
+  padding:10px 15px;
+  background:rgba(255,255,255,0.05);
+  border-radius:10px;
+  box-shadow:0 0 15px rgba(255,255,255,0.1);
+}
+
+.petals{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.petal{
+  position:absolute;
+  background:#f5c542;
+  border-radius:50%;
+  box-shadow:0 0 10px rgba(245,197,66,0.7);
+  animation:floatPetal linear infinite;
+}
+
+@keyframes bgShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px) scale(0.8)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes floatPetal{
+  0%{transform:translate(var(--startX),var(--startY)) rotate(0deg);opacity:0}
+  10%{opacity:1}
+  100%{transform:translate(var(--endX),var(--endY)) rotate(360deg);opacity:0}
+}
+</style>
+</head>
+<body>
+<div id="intro">
+  <h3>Ingresa tu nombre</h3>
+  <input id="name" type="text" placeholder="Tu nombre" />
+  <button id="startBtn">OK</button>
+</div>
+
+<div id="greeting">
+  <div class="petals" id="petals"></div>
+  <h1>🌼 ¡Feliz Día de la Primavera! 🌼</h1>
+  <img id="girasol" src="https://cdn.pixabay.com/photo/2017/09/17/22/59/sunflower-2760148_1280.png" alt="Ramo de girasoles" />
+  <p id="subtitle"></p>
+  <div id="extraMessage"></div>
+</div>
+
+<script>
+const nameInput=document.getElementById('name')
+const startBtn=document.getElementById('startBtn')
+const intro=document.getElementById('intro')
+const greeting=document.getElementById('greeting')
+const subtitle=document.getElementById('subtitle')
+const extraMessage=document.getElementById('extraMessage')
+const petals=document.getElementById('petals')
+
+function showGreeting(){
+  const name=nameInput.value.trim()||'amigo'
+  localStorage.setItem('primavera_nombre',name)
+  subtitle.textContent=`Feliz día ${name}!`
+  extraMessage.textContent=`🌸 Hoy celebramos la llegada de la primavera, ${name}. 
+Las flores despiertan, el sol brilla con más fuerza y el aire se llena de vida. 
+Que esta temporada te llene de alegría, energía y nuevas oportunidades 🌞🌱.`
+  intro.style.display='none'
+  greeting.style.display='flex'
+  spawnPetals(120)
+}
+
+function spawnPetals(n){
+  petals.innerHTML=''
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div')
+    el.className='petal'
+    const size=8+Math.random()*20
+    el.style.width=size+'px'
+    el.style.height=size+'px'
+    el.style.left=Math.random()*100+'vw'
+    el.style.top=Math.random()*100+'vh'
+    const xMove=(Math.random()-0.5)*250+'px'
+    const yMove=(Math.random()-0.5)*250+'px'
+    el.style.setProperty('--startX','0px')
+    el.style.setProperty('--startY','0px')
+    el.style.setProperty('--endX',xMove)
+    el.style.setProperty('--endY',yMove)
+    el.style.animationDuration=6+Math.random()*5+'s'
+    el.style.animationDelay=Math.random()*-5+'s'
+    petals.appendChild(el)
+  }
+}
+
+startBtn.addEventListener('click',showGreeting)
+nameInput.addEventListener('keydown',e=>{if(e.key==='Enter')showGreeting()})
+const saved=localStorage.getItem('primavera_nombre')
+if(saved)nameInput.value=saved
+</script>
+</body>
+</html>
